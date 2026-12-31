@@ -113,9 +113,9 @@ export default function MapPage(_props: MapPageProps) {
         onClear={clearFilters}
       />
 
-      {places.length > 0 ? (
+      <div className="relative">
         <RetroCard className="map-frame p-0">
-          <div className="campus-map">
+          <div className="campus-map" inert={places.length === 0 || undefined}>
             <MapContainer
               ref={mapRef}
               center={[CAMPUS_VIEW.lat, CAMPUS_VIEW.lng]}
@@ -131,9 +131,13 @@ export default function MapPage(_props: MapPageProps) {
             </MapContainer>
           </div>
         </RetroCard>
-      ) : (
-        <EmptyStateCard view="map" onAction={clearFilters} />
-      )}
+
+        {places.length === 0 && (
+          <div className="absolute inset-0 z-[1001] flex items-center justify-center bg-surface/85 p-4 backdrop-blur-[1px]">
+            <EmptyStateCard view="map" onAction={clearFilters} className="max-w-md" />
+          </div>
+        )}
+      </div>
 
       <PlaceDetailSheet ref={sheet} place={selected} />
     </section>

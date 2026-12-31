@@ -13,11 +13,11 @@ export interface PlaceFilters {
   time: TimeFilter;
 }
 
-export interface FilterablePlace extends Place {
+export type FilterablePlace = Omit<Place, 'rating'> & {
   rating?: number | null;
   avgRating?: number | null;
   tags?: readonly string[];
-}
+};
 
 export const DEFAULT_PLACE_FILTERS: PlaceFilters = {
   query: '',
@@ -107,8 +107,11 @@ export function parseFiltersFromSearch(search: string): PlaceFilters {
   };
 }
 
-export function serializeFiltersToSearch(filters: PlaceFilters): string {
-  const params = new URLSearchParams();
+export function serializeFiltersToSearch(filters: PlaceFilters, existingSearch = ''): string {
+  const params = new URLSearchParams(existingSearch);
+  for (const key of ['q', 'category', 'maxPrice', 'minRating', 'time']) {
+    params.delete(key);
+  }
   const trimmedQuery = filters.query.trim();
 
   if (trimmedQuery) {
@@ -129,6 +132,15 @@ export function serializeFiltersToSearch(filters: PlaceFilters): string {
 
   const encoded = params.toString();
   return encoded ? `?${encoded}` : '';
+}
+
+export function getFilterTargetDate(
+  time: TimeFilter,
+  referenceDate: Date = new Date(),
+): Date | null {
+  if (time === 'now') return referenceDate;
+  if (isValidTimeString(time)) return buildIstDateForTime(time, referenceDate);
+  return null;
 }
 
 export function hasActiveFilters(filters: PlaceFilters): boolean {
@@ -245,10 +257,11 @@ export function usePlaceFilters() {
 
   const syncUrl = useCallback((next: PlaceFilters) => {
     if (typeof window === 'undefined') return;
-    const nextSearch = serializeFiltersToSearch(next);
+    const nextSearch = serializeFiltersToSearch(next, window.location.search);
     if (window.location.search === nextSearch) return;
     const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
     window.history.replaceState(null, '', nextUrl);
+    window.dispatchEvent(new CustomEvent('campusquest:filters-change'));
   }, []);
 
   const updateFilters = useCallback(

@@ -8,7 +8,7 @@ import { mockPlaces, sampleTimeLabel, type Place } from '../../lib/mockPlaces';
 import FilterBar from './FilterBar';
 import PlaceCard from './PlaceCard';
 import PlaceDetailSheet from './PlaceDetailSheet';
-import { filterPlaces, usePlaceFilters } from './usePlaceFilters';
+import { filterPlaces, getFilterTargetDate, usePlaceFilters } from './usePlaceFilters';
 import './eats.css';
 
 export default function EatsPage() {
@@ -28,6 +28,7 @@ export default function EatsPage() {
   const sheet = useRef<HTMLDialogElement>(null);
 
   const results = useMemo(() => filterPlaces(mockPlaces, filters), [filters]);
+  const referenceTime = useMemo(() => getFilterTargetDate(filters.time), [filters.time]);
 
   function showPlace(place: Place) {
     // Give the native dialog its accessible name before it receives focus.
@@ -72,7 +73,11 @@ export default function EatsPage() {
         <ul className="grid gap-4 md:grid-cols-2 lg:gap-5">
           {results.map((place) => (
             <li key={place.slug}>
-              <PlaceCard place={place} onSelect={() => showPlace(place)} />
+              <PlaceCard
+                place={place}
+                referenceTime={referenceTime}
+                onSelect={() => showPlace(place)}
+              />
             </li>
           ))}
         </ul>

@@ -38,17 +38,20 @@ describe('usePlaceFilters pure helpers', () => {
     expect(malformed).toEqual(DEFAULT_PLACE_FILTERS);
   });
 
-  it('serializes only active filters to query string', () => {
+  it('serializes only active filters to query string and preserves unrelated params', () => {
     expect(serializeFiltersToSearch(DEFAULT_PLACE_FILTERS)).toBe('');
     expect(
-      serializeFiltersToSearch({
-        query: '  maggi ',
-        category: 'food',
-        maxPrice: 50,
-        minRating: 4,
-        time: '03:00',
-      }),
-    ).toBe('?q=maggi&category=food&maxPrice=50&minRating=4&time=03%3A00');
+      serializeFiltersToSearch(
+        {
+          query: '  maggi ',
+          category: 'food',
+          maxPrice: 50,
+          minRating: 4,
+          time: '03:00',
+        },
+        '?foo=bar&q=old',
+      ),
+    ).toBe('?foo=bar&q=maggi&category=food&maxPrice=50&minRating=4&time=03%3A00');
   });
 
   it('builds explicit +05:30 IST timestamps for custom times', () => {
